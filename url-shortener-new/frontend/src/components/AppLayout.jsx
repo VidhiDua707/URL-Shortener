@@ -1,19 +1,19 @@
 import { Outlet } from "react-router-dom";
 import Navbar from "./Navbar";
-import Sidebar from "./Sidebar";
-import "../styles/global.css";
 
-// Shared frame for every logged-in page: sidebar + top bar + page content
+// Shared frame for every logged-in page: top navbar + page + footer
 function AppLayout() {
   return (
-    <div className="app-shell">
-      <Sidebar />
-      <div className="app-content">
-        <Navbar />
-        <main className="app-main">
-          <Outlet />
-        </main>
-      </div>
+    <div className="site">
+      <Navbar />
+      <main className="site-main">
+        <Outlet />
+      </main>
+      <footer className="site-footer">
+        <div className="container">
+          © {new Date().getFullYear()} SnapLink · Smart links. Powerful analytics.
+        </div>
+      </footer>
     </div>
   );
 }

@@ -1,26 +1,71 @@
-import { useLocation } from "react-router-dom";
+import { useEffect, useRef, useState } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
+import { Icon } from "./Icons";
 
-// page title shown in the top bar
-const titles = {
-  "/dashboard": "Dashboard",
-  "/shorten": "Shorten URL",
-  "/links": "My Links",
-  "/analytics": "Analytics",
-};
+const items = [
+  { to: "/dashboard", label: "Home" },
+  { to: "/links", label: "My Links" },
+  { to: "/analytics", label: "Analytics" },
+];
 
 function Navbar() {
-  const { user } = useAuth();
-  const { pathname } = useLocation();
+  const { user, logout } = useAuth();
+  const [open, setOpen] = useState(false);
+  const menuRef = useRef(null);
   const name = user?.name || "User";
 
-  return (
-    <header className="topbar">
-      <h1 className="topbar-title">{titles[pathname] || "SnapLink"}</h1>
+  // close the dropdown when clicking anywhere outside it
+  useEffect(() => {
+    const onClick = (e) => {
+      if (menuRef.current && !menuRef.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener("mousedown", onClick);
+    return () => document.removeEventListener("mousedown", onClick);
+  }, []);
 
-      <div className="topbar-user">
-        <span className="topbar-avatar">{name.charAt(0).toUpperCase()}</span>
-        <span className="topbar-name">{name}</span>
+  return (
+    <header className="nav">
+      <div className="container nav-inner">
+        <Link to="/dashboard" className="brand">
+          SnapLink<span>.</span>
+        </Link>
+
+        <nav className="nav-links">
+          {items.map(({ to, label }) => (
+            <NavLink
+              key={to}
+              to={to}
+              className={({ isActive }) =>
+                isActive ? "nav-link active" : "nav-link"
+              }
+            >
+              {label}
+            </NavLink>
+          ))}
+        </nav>
+
+        <div className="user-menu" ref={menuRef}>
+          <button
+            type="button"
+            className="user-btn"
+            onClick={() => setOpen((o) => !o)}
+            aria-expanded={open}
+          >
+            <span className="avatar">{name.charAt(0).toUpperCase()}</span>
+            <span className="user-name">{name}</span>
+            <Icon name="chevron" size={16} />
+          </button>
+
+          {open && (
+            <div className="dropdown">
+              <button type="button" onClick={logout}>
+                <Icon name="logout" size={16} />
+                Log out
+              </button>
+            </div>
+          )}
+        </div>
       </div>
     </header>
   );

@@ -4,14 +4,9 @@ import Login from "./pages/Login";
 import Register from "./pages/Register";
 import Dashboard from "./pages/Dashboard";
 import Analytics from "./pages/Analytics";
+import Links from "./pages/Links";
 import ProtectedRoute from "./components/ProtectedRoute";
 import AppLayout from "./components/AppLayout";
-
-import "./App.css";
-
-// Member 1: when your pages are ready, import them here and uncomment the routes
-import Shorten from "./pages/Shorten";
-import Links from "./pages/Links";
 
 function App() {
   return (
@@ -26,9 +21,10 @@ function App() {
           <Route element={<ProtectedRoute />}>
             <Route element={<AppLayout />}>
               <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/links" element={<Links />} />
               <Route path="/analytics" element={<Analytics />} />
-             <Route path="/shorten" element={<Shorten />} />
-                <Route path="/links" element={<Links />} />   
+              {/* shortener now lives on the home page */}
+              <Route path="/shorten" element={<Navigate to="/dashboard" replace />} />
               <Route path="*" element={<Navigate to="/dashboard" replace />} />
             </Route>
           </Route>

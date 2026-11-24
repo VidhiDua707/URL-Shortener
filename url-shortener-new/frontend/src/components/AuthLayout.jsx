@@ -1,67 +1,45 @@
+import { Icon } from "./Icons";
+
+const features = [
+  { icon: "shuffle", title: "Instant shortening", text: "Turn any long URL into a clean, shareable link." },
+  { icon: "chart", title: "Live analytics", text: "See every click and how your links perform." },
+  { icon: "share", title: "Share anywhere", text: "Copy or share your links in a single tap." },
+];
 
 function AuthLayout({ children }) {
   return (
     <div className="auth-page">
       <section className="auth-left">
-        <div className="auth-brand">
-          <h1>SnapLink</h1>
-          <p>Smart links. Powerful analytics.</p>
+        <span className="blob blob-mint" />
+        <span className="blob blob-cream" />
+
+        <div className="brand auth-brand">
+          SnapLink<span>.</span>
         </div>
 
-        <div className="auth-visual">
-          <div className="chart-labels">
-            <span>↗ +24.5%</span>
-            <span>● Click Insights</span>
+        <div className="auth-copy">
+          <h1>
+            Create Your
+            <br />
+            <mark>Short</mark> Link
+          </h1>
+          <p>Smart links. Powerful analytics. Track every click in real time.</p>
+
+          <div className="auth-features">
+            {features.map((f) => (
+              <div key={f.title}>
+                <span className="stat-icon">
+                  <Icon name={f.icon} size={20} />
+                </span>
+                <h3>{f.title}</h3>
+                <p>{f.text}</p>
+              </div>
+            ))}
           </div>
-
-          <div className="chart-panels">
-            <div className="chart-panel bar-chart">
-              {[38, 58, 76, 91].map((height, index) => (
-                <div
-                  className="bar"
-                  key={index}
-                  style={{ height: `${height}%` }}
-                />
-              ))}
-            </div>
-
-            <div className="chart-panel line-chart">
-              <svg viewBox="0 0 220 180">
-                <path
-                  d="M15 145 L65 105 L110 70 L165 35 L205 25"
-                  fill="none"
-                  stroke="#75b9ff"
-                  strokeWidth="4"
-                  strokeLinecap="round"
-                />
-                {[ [15,145], [65,105], [110,70], [165,35], [205,25] ].map(
-                  ([x, y], i) => (
-                    <circle
-                      key={i}
-                      cx={x}
-                      cy={y}
-                      r="5"
-                      fill="#ffffff"
-                      stroke="#75b9ff"
-                      strokeWidth="3"
-                    />
-                  )
-                )}
-              </svg>
-            </div>
-          </div>
-        </div>
-
-        <div className="auth-stats">
-          <div><strong>Smart</strong><span>Short Links</span></div>
-          <div><strong>24/7</strong><span>Tracking</span></div>
-          <div><strong>Live</strong><span>Analytics</span></div>
         </div>
       </section>
 
-      <section className="auth-right">
-        {children}
-      </section>
+      <section className="auth-right">{children}</section>
     </div>
   );
 }
