@@ -3,7 +3,8 @@ const API_BASE_URL =
 
 // Short links are served by the BACKEND (e.g. http://localhost:5000/Ab3xYz),
 // so the Shorten page must build links with this value, not window.location.origin
-export const BACKEND_URL = API_BASE_URL.replace(/\/api\/?$/, "");
+export const BACKEND_URL =
+  API_BASE_URL.replace(/\/api\/?$/, "") || window.location.origin;
 
 export const apiRequest = async (endpoint, options = {}) => {
   const token = localStorage.getItem("token");

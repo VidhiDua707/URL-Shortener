@@ -3,8 +3,12 @@ const express = require("express");
 const cors = require("cors");
 const connectDB = require("./config/db");
 const { notFound, errorHandler } = require("./middleware/errorMiddleware");
+const logger = require("./utils/logger");
+const requestLogger = require("./middleware/requestLogger");
 
 const app = express();
+app.set("trust proxy", 1);      // IMPORTANT: nginx gateway ke peeche real client IP milega
+app.use(requestLogger);         // cors se pehle
 
 app.use(cors({ origin: process.env.CLIENT_URL || true }));
 app.use(express.json()); // lets us read req.body
@@ -34,5 +38,5 @@ app.use(errorHandler);
 const PORT = process.env.PORT || 5000;
 
 connectDB().then(() => {
-  app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+  app.listen(PORT, () => logger.info(`Server running on port ${PORT}`));
 });

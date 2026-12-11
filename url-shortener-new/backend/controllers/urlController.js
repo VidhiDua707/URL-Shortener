@@ -1,8 +1,8 @@
-
 const Url = require("../models/Url");
 const generateCode = require("../utils/generateCode");
-//const validateUrl = require("../utils/validateUrl");
 const validateUrl = require("../utils/validateUrl");
+const logger = require("../utils/logger");
+const { delCache } = require("../utils/cache");
 
 // Create a new short URL
 const createUrl = async (req, res) => {
@@ -43,15 +43,19 @@ const createUrl = async (req, res) => {
       user: userId,
     });
 
+    logger.info("Short URL created", { shortCode, userId });
+
     // Send success response
     return res.status(201).json({
       success: true,
       message: "Short URL created successfully",
       data: newUrl,
     });
-
   } catch (error) {
-    console.error("Create URL Error:", error);
+    logger.error("Create URL Error", {
+      error: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
@@ -80,7 +84,7 @@ const getUrls = async (req, res) => {
     if (search.trim()) {
       filter.$or = [
         { originalUrl: { $regex: search, $options: "i" } },
-        { shortCode: { $regex: search, $options: "i" } }
+        { shortCode: { $regex: search, $options: "i" } },
       ];
     }
 
@@ -99,20 +103,21 @@ const getUrls = async (req, res) => {
         totalUrls,
         currentPage: page,
         totalPages: Math.ceil(totalUrls / limit),
-        limit
-      }
+        limit,
+      },
     });
-
   } catch (error) {
-    console.error("Get URLs Error:", error);
+    logger.error("Get URLs Error", {
+      error: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
-      message: "Server error while fetching URLs"
+      message: "Server error while fetching URLs",
     });
   }
 };
-
 
 // Get a single URL by its ID
 const getUrlById = async (req, res) => {
@@ -123,32 +128,33 @@ const getUrlById = async (req, res) => {
     // Find URL belonging to the logged-in user
     const url = await Url.findOne({
       _id: id,
-      user: userId
+      user: userId,
     });
 
     // Check if URL exists
     if (!url) {
       return res.status(404).json({
         success: false,
-        message: "URL not found"
+        message: "URL not found",
       });
     }
 
     return res.status(200).json({
       success: true,
-      data: url
+      data: url,
     });
-
   } catch (error) {
-    console.error("Get URL By ID Error:", error);
+    logger.error("Get URL By ID Error", {
+      error: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
-      message: "Server error while fetching URL"
+      message: "Server error while fetching URL",
     });
   }
 };
-
 
 // Update an existing URL
 const updateUrl = async (req, res) => {
@@ -161,7 +167,7 @@ const updateUrl = async (req, res) => {
     if (!validateUrl(originalUrl)) {
       return res.status(400).json({
         success: false,
-        message: "Please provide a valid HTTP or HTTPS URL"
+        message: "Please provide a valid HTTP or HTTPS URL",
       });
     }
 
@@ -176,27 +182,30 @@ const updateUrl = async (req, res) => {
     if (!updatedUrl) {
       return res.status(404).json({
         success: false,
-        message: "URL not found"
+        message: "URL not found",
       });
     }
+
+    // Remove the old cached entry so the redirect uses the new URL
+    await delCache(`url:${updatedUrl.shortCode}`);
 
     return res.status(200).json({
       success: true,
       message: "URL updated successfully",
-      data: updatedUrl
+      data: updatedUrl,
     });
-
   } catch (error) {
-    console.error("Update URL Error:", error);
+    logger.error("Update URL Error", {
+      error: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
-      message: "Server error while updating URL"
+      message: "Server error while updating URL",
     });
   }
 };
-
-
 
 // Delete an existing URL
 const deleteUrl = async (req, res) => {
@@ -207,39 +216,42 @@ const deleteUrl = async (req, res) => {
     // Find and delete URL belonging to the logged-in user
     const deletedUrl = await Url.findOneAndDelete({
       _id: id,
-      user: userId
+      user: userId,
     });
 
     // Check if URL exists
     if (!deletedUrl) {
       return res.status(404).json({
         success: false,
-        message: "URL not found"
+        message: "URL not found",
       });
     }
+
+    // Remove from cache so the deleted link stops redirecting
+    await delCache(`url:${deletedUrl.shortCode}`);
 
     return res.status(200).json({
       success: true,
       message: "URL deleted successfully",
-      data: deletedUrl
+      data: deletedUrl,
     });
-
   } catch (error) {
-    console.error("Delete URL Error:", error);
+    logger.error("Delete URL Error", {
+      error: error.message,
+      stack: error.stack,
+    });
 
     return res.status(500).json({
       success: false,
-      message: "Server error while deleting URL"
+      message: "Server error while deleting URL",
     });
   }
 };
-
-
 
 module.exports = {
   createUrl,
   getUrls,
   getUrlById,
   updateUrl,
-  deleteUrl
+  deleteUrl,
 };

@@ -2,10 +2,10 @@
 const notFound = (req, res) => {
   res.status(404).json({ message: `Route not found: ${req.originalUrl}` });
 };
-
+const logger = require("../utils/logger");
 // Express knows this is an error handler because it has 4 arguments
 const errorHandler = (err, req, res, next) => {
-  console.error(err);
+ logger.error(err.message, { stack: err.stack, url: req.originalUrl, method: req.method });
 
   let status = err.statusCode || 500;
   let message = err.message || "Server error";

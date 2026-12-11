@@ -1,31 +1,48 @@
 const Url = require("../models/Url");
 const Click = require("../models/Click");
+const logger = require("../utils/logger");
+const { getCache, setCache } = require("../utils/cache");
 
-// GET /:code  ->  record the click, then redirect to the original URL
 const redirectToOriginal = async (req, res, next) => {
   try {
     const { code } = req.params;
+    const cacheKey = `url:${code}`;
 
-    const url = await Url.findOne({ shortCode: code });
-    if (!url) {
-      return res.status(404).json({ message: "Short link not found" });
+    // 1) Cache-aside: pehle Redis
+    let urlData = await getCache(cacheKey);
+
+    if (urlData) {
+      logger.debug("Cache HIT", { code });
+    } else {
+      logger.debug("Cache MISS", { code });
+      // 2) Miss -> MongoDB
+      const url = await Url.findOne({ shortCode: code });
+      if (!url) {
+        return res.status(404).json({ message: "Short link not found" });
+      }
+      urlData = {
+        id: url._id.toString(),
+        user: url.user.toString(),
+        originalUrl: url.originalUrl,
+      };
+      // 3) Redis me store (TTL ke saath)
+      await setCache(cacheKey, urlData);
     }
 
-    // A logging problem must never stop the user from reaching the site
+    // Click analytics har baar save hoti hai (cache hit par bhi)
     try {
       await Click.create({
-        url: url._id,
-        user: url.user,
+        url: urlData.id,
+        user: urlData.user,
         ipAddress: req.ip,
         userAgent: req.get("user-agent"),
         referrer: req.get("referer"),
       });
     } catch (logError) {
-      console.error("Could not save click:", logError.message);
+      logger.error("Could not save click", { error: logError.message });
     }
 
-    // 302 (temporary) so the browser does NOT cache it and every click hits our server
-    return res.redirect(302, url.originalUrl);
+    return res.redirect(302, urlData.originalUrl);
   } catch (error) {
     next(error);
   }
