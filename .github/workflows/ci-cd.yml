@@ -11,14 +11,12 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: backend
+        working-directory: url-shortener-new/backend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: backend/package-lock.json
       - run: npm install
       - run: node --check server.js
 
@@ -26,14 +24,12 @@ jobs:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: frontend
+        working-directory: url-shortener-new/frontend
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
       - run: npm install
       - run: npm run build
 
@@ -42,8 +38,8 @@ jobs:
     needs: [backend, frontend]
     steps:
       - uses: actions/checkout@v4
-      - run: docker build -t url-shortener-backend ./backend
-      - run: docker build -t url-shortener-frontend ./frontend
+      - run: docker build -t url-shortener-backend ./url-shortener-new/backend
+      - run: docker build -t url-shortener-frontend ./url-shortener-new/frontend
 
   deploy:
     runs-on: ubuntu-latest
